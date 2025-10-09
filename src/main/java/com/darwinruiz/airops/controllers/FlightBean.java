@@ -52,7 +52,7 @@ public class FlightBean implements Serializable {
     public void newFlight() {
         clearFacesMessages();
         this.flight = new Flight();
-        this.dialogVisible = true;   // abrir popup
+        this.dialogVisible = true;
     }
 
     public void onEventSelect(SelectEvent<ScheduleEvent<?>> e) {
@@ -65,13 +65,28 @@ public class FlightBean implements Serializable {
 
     public void editFlight() {
         if (selected != null) {
-            this.flight = selected;
+            // Clonamos selected para editar sin modificar datos originales
+            Flight clone = new Flight();
+            clone.setId(selected.getId());
+            clone.setFlightNumber(selected.getFlightNumber());
+            clone.setOriginIata(selected.getOriginIata());
+            clone.setDestinationIata(selected.getDestinationIata());
+            clone.setDeparture(selected.getDeparture());
+            clone.setArrival(selected.getArrival());
+            clone.setPassengers(selected.getPassengers());
+            clone.setPilot(selected.getPilot());
+            clone.setAircraft(selected.getAircraft());
+            clone.setActive(selected.getActive());
+            clone.setCreatedAt(selected.getCreatedAt());
+            clone.setUpdatedAt(selected.getUpdatedAt());
+
+            this.flight = clone;
             this.dialogVisible = true;
             this.detailVisible = false;
         }
     }
 
-    public void deleteFlight() {
+    public void deleteFlightConfirmed() {
         if (selected != null) {
             flights.delete(selected);
             reloadSchedule();
@@ -82,7 +97,23 @@ public class FlightBean implements Serializable {
         }
     }
 
+    private void validateFlightDates() {
+        if (flight.getDeparture() != null && flight.getArrival() != null &&
+                !flight.getArrival().isAfter(flight.getDeparture())) {
+
+            FacesContext.getCurrentInstance().addMessage("frmFlights:msgFlight",
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "La fecha de llegada debe ser posterior a la salida", null));
+            FacesContext.getCurrentInstance().validationFailed();
+        }
+    }
+
     public void save() {
+        clearFacesMessages();
+
+        validateFlightDates();
+        if (FacesContext.getCurrentInstance().isValidationFailed()) return;
+
         Set<ConstraintViolation<Flight>> violations = validator.validate(flight);
 
         if (!violations.isEmpty()) {
@@ -148,49 +179,22 @@ public class FlightBean implements Serializable {
         return labels.getOrDefault(fieldName, fieldName);
     }
 
-    // getters / setters
-    public Flight getFlight() {
-        return flight;
-    }
+    // Getters / Setters
+    public Flight getFlight() { return flight; }
+    public void setFlight(Flight flight) { this.flight = flight; }
 
-    public void setFlight(Flight flight) {
-        this.flight = flight;
-    }
+    public ScheduleModel getSchedule() { return schedule; }
 
-    public ScheduleModel getSchedule() {
-        return schedule;
-    }
+    public boolean isDialogVisible() { return dialogVisible; }
+    public void setDialogVisible(boolean dialogVisible) { this.dialogVisible = dialogVisible; }
 
-    public boolean isDialogVisible() {
-        return dialogVisible;
-    }
+    public List<Pilot> getPilots() { return catalog.pilots(); }
+    public List<Aircraft> getAircraft() { return catalog.aircraft(); }
+    public List<Flight> getFlights() { return flights.flights(); }
 
-    public void setDialogVisible(boolean dialogVisible) {
-        this.dialogVisible = dialogVisible;
-    }
+    public Flight getSelected() { return selected; }
 
-    public List<Pilot> getPilots() {
-        return catalog.pilots();
-    }
-
-    public List<Aircraft> getAircraft() {
-        return catalog.aircraft();
-    }
-
-    public List<Flight> getFlights() {
-        return flights.flights();
-    }
-
-    public Flight getSelected() {
-        return selected;
-    }
-
-    public boolean isDetailVisible() {
-        return detailVisible;
-    }
-
-    public void setDetailVisible(boolean b) {
-        this.detailVisible = b;
-    }
+    public boolean isDetailVisible() { return detailVisible; }
+    public void setDetailVisible(boolean b) { this.detailVisible = b; }
 
 }
