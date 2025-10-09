@@ -58,11 +58,29 @@ public class FlightBean implements Serializable {
     public void onEventSelect(SelectEvent<ScheduleEvent<?>> e) {
         Object data = e.getObject().getData();
         if (data instanceof Flight f) {
-            this.selected = f;        // ya lo tienes completo
+            this.selected = f;
             this.detailVisible = true;
         }
     }
 
+    public void editFlight() {
+        if (selected != null) {
+            this.flight = selected;
+            this.dialogVisible = true;
+            this.detailVisible = false;
+        }
+    }
+
+    public void deleteFlight() {
+        if (selected != null) {
+            flights.delete(selected);
+            reloadSchedule();
+            this.detailVisible = false;
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_INFO,
+                            "Vuelo eliminado", "El vuelo fue eliminado correctamente."));
+        }
+    }
 
     public void save() {
         Set<ConstraintViolation<Flight>> violations = validator.validate(flight);
@@ -78,11 +96,9 @@ public class FlightBean implements Serializable {
                                 label + ": " + message, null));
             }
 
-            // IMPORTANTE: Marcar que hubo errores de validación
             FacesContext.getCurrentInstance().validationFailed();
             return;
         }
-
 
         flights.save(flight);
         reloadSchedule();
@@ -132,8 +148,7 @@ public class FlightBean implements Serializable {
         return labels.getOrDefault(fieldName, fieldName);
     }
 
-
-    // getters/setters
+    // getters / setters
     public Flight getFlight() {
         return flight;
     }

@@ -88,10 +88,10 @@
             </p:schedule>
 
             <!-- Diálogo de detalle -->
-
             <p:dialog id="dlgDetail" widgetVar="dlgDetail" header="Detalle del vuelo"
                       visible="#{flightBean.detailVisible}" modal="true" appendTo="@form"
                       resizable="false" draggable="false" width="720">
+
                 <h:panelGrid columns="2" columnClasses="w-12rem,w-auto" styleClass="p-fluid">
                     <h:outputText value="Número"/>
                     <h:outputText value="#{flightBean.selected.flightNumber}"/>
@@ -119,6 +119,28 @@
                     <h:outputText
                             value="#{flightBean.selected.aircraft.tailNumber} - #{flightBean.selected.aircraft.model}"/>
                 </h:panelGrid>
+
+                <f:facet name="footer">
+                    <p:divider/>
+                    <div class="form-footer">
+                        <p:commandButton value="Editar" icon="pi pi-pencil"
+                                         actionListener="#{flightBean.editFlight}"
+                                         process="@this"
+                                         update=":frmFlights:dlgDetail :frmFlights:dlgFlight"
+                                         oncomplete="PF('dlgFlight').show(); PF('dlgDetail').hide();"/>
+
+                        <p:commandButton value="Eliminar" icon="pi pi-trash"
+                                         styleClass="ui-button-danger"
+                                         actionListener="#{flightBean.deleteFlight}"
+                                         process="@this"
+                                         update=":global:msgs :frmFlights:cal :frmFlights:dlgDetail"
+                                         onclick="return confirm('¿Está seguro de eliminar este vuelo?');"/>
+
+                        <p:commandButton value="Cerrar" icon="pi pi-times"
+                                         onclick="PF('dlgDetail').hide(); return false;"
+                                         styleClass="ui-button-secondary"/>
+                    </div>
+                </f:facet>
             </p:dialog>
 
 
